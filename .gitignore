@@ -8,3 +8,8 @@ release/
 store/raw_shots/
 android/build/
 release_apk/
+PlayStore_Upload/
+__pycache__/
+*.pyc
+games/
+build/*.log

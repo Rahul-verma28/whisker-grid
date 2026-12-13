@@ -32,14 +32,57 @@ static func campaign_level(level: int) -> Dictionary:
 	return PuzzleGenerator.new().generate_level(level)
 
 
-## How hard (0 = easiest candidate, 1 = hardest) a level should be.
-## Levels 1-5 are always the easiest; after that each board size starts gentle,
-## gets tougher towards its end, and the overall ceiling rises through the campaign.
-static func target_hardness(level: int) -> float:
+## Difficulty curve, in PuzzleRater "rating" units (see rating()): 0 = only singles,
+## 1 = colour-in-one-line, 2 = touching logic, 3 = pairs, 4 = triples. Within a tier the
+## fraction grows with how many steps the puzzle needs.
+## [start, end] of the gentle base line for each board size.
+const CURVE := {4: [0.1, 0.1], 5: [0.3, 1.2], 6: [0.8, 1.6], 7: [1.2, 2.0], 8: [1.5, 2.4], 9: [1.9, 2.7], 10: [2.2, 3.0]}
+const SPIKE := 0.9
+## Generous "par" times per board size (seconds), scaled a little by difficulty: beat it for 3 stars.
+const PAR := {4: 60, 5: 90, 6: 150, 7: 210, 8: 300, 9: 420, 10: 540}
+
+
+## Saw-tooth: inside each size band every third level is a harder "spike" followed by two
+## gentler breathers. The last level of every world is always a spike (a little boss level).
+static func is_spike(level: int) -> bool:
 	if level <= 5:
-		return 0.0
-	var overall := clampf((level - 5) / 60.0, 0.0, 1.0)
-	return progress_in_band(level) * (0.35 + 0.65 * overall)
+		return false
+	if Worlds.is_world_end(level):
+		return true
+	# a world's last level is its own spike, so the levels on either side of it stay gentle
+	if Worlds.is_world_end(level - 1) or Worlds.is_world_end(level + 1):
+		return false
+	return (level - band_for_level(level)[1]) % 3 == 2
+
+
+static func target_rating(level: int) -> float:
+	if level >= LEVEL_COUNT:
+		return 4.3
+	var b := band_for_level(level)
+	var c: Array = CURVE[b[0]]
+	var t := lerpf(c[0], c[1], progress_in_band(level))
+	return t + (SPIKE if is_spike(level) else 0.0)
+
+
+## One number for how hard a rated puzzle is (99 if logic alone can't solve it).
+static func rating(r: Dictionary, size: int) -> float:
+	if not r.get("solved", false):
+		return 99.0
+	return float(r["tier"]) + minf(float(r["score"]) / (size * 6.0), 0.95)
+
+
+static func label_for(value: float) -> String:
+	if value < 1.6:
+		return "Easy"
+	if value < 2.6:
+		return "Medium"
+	if value < 3.4:
+		return "Hard"
+	return "Expert"
+
+
+static func par_seconds(size: int, value: float) -> float:
+	return float(PAR.get(size, 600)) * (0.85 + 0.15 * clampf(value, 0.0, 4.5))
 
 
 static func band_for_level(level: int) -> Array:
@@ -59,19 +102,32 @@ static func progress_in_band(level: int) -> float:
 	return clampf(float(level - b[1]) / maxf(1.0, b[2] - b[1]), 0.0, 1.0)
 
 
-## Builds a few candidate puzzles, ranks them by how hard they are to solve
-## logically, and picks one that matches the level's place in its size band.
-## Each board size starts gentle and gets trickier before the grid grows.
+## Fallback for levels past the pre-built campaign: a rated puzzle near the curve.
 func generate_level(level: int) -> Dictionary:
-	var size := size_for_level(level)
-	var count := 6 if size <= 6 else (4 if size == 7 else (3 if size == 8 else 2))
-	var candidates: Array = []
-	for k in count:
-		var p := generate(size, level * 7919 + 17 + k * 104729)
-		p["difficulty"] = difficulty(p["regions"])
-		candidates.append(p)
-	candidates.sort_custom(func(a, b): return a["difficulty"] < b["difficulty"])
-	return candidates[roundi(target_hardness(level) * (count - 1))]
+	return generate_rated(size_for_level(level), level * 7919 + 17, target_rating(level), 6)
+
+
+## Tries up to `tries` puzzles and returns the one whose rating is closest to `target`,
+## never one that needs guessing (unless every try did). Adds "rating", "tier", "label".
+func generate_rated(size: int, seed_value: int, target: float, tries: int) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d := INF
+	for k in tries:
+		var p := generate(size, seed_value + k * 104729)
+		if p.is_empty():
+			continue
+		var r := PuzzleRater.rate(size, p["regions"])
+		var v := PuzzleGenerator.rating(r, size)
+		var d := absf(v - target) + (50.0 if v >= 99.0 else 0.0)
+		if d < best_d:
+			best_d = d
+			best = p
+			best["rating"] = v
+			best["tier"] = r["tier"]
+			best["label"] = PuzzleGenerator.label_for(v)
+		if d < 0.15:
+			break
+	return best
 
 
 func generate(size: int, seed_value: int) -> Dictionary:
@@ -211,118 +267,6 @@ func _make_unique(regions: Array, sol: Array) -> int:
 		if not fixed:
 			return 2
 	return solve(regions, 2).size()
-
-
-# ---------------------------------------------------------------- difficulty
-
-## Solves like a person would and scores the hardest trick needed:
-##   tier 0 - a row/column/colour has only one possible cell left
-##   tier 1 - "pointing": a colour fits in only one row/column, so clear the rest of it
-##   tier 2 - "what if": a cell would wipe out every option of some row/column/colour
-##   tier 3 - logic above gets stuck (needs guessing)
-## Score = tier * 1000 + number of deduction rounds.
-func difficulty(regions: Array) -> int:
-	var cand: Array = []
-	cand.resize(n * n)
-	cand.fill(true)
-	var groups: Array = []
-	for r in n:
-		groups.append(range(r * n, r * n + n))
-	for c in n:
-		groups.append(range(c, n * n, n))
-	for g in n:
-		var cells: Array = []
-		for i in n * n:
-			if regions[i] == g:
-				cells.append(i)
-		groups.append(cells)
-	var placed := {}
-	var tier := 0
-	var rounds := 0
-	while placed.size() < n and rounds < 200:
-		rounds += 1
-		if _place_singles(cand, groups, placed, regions):
-			continue
-		if _pointing(cand, groups, regions):
-			tier = maxi(tier, 1)
-			continue
-		if _what_if(cand, groups, regions):
-			tier = maxi(tier, 2)
-			continue
-		return 3000 + rounds
-	return tier * 1000 + rounds
-
-
-func _blocked_by(idx: int, regions: Array) -> Array:
-	var out: Array = []
-	var r := idx / n
-	var c := idx % n
-	for i in n * n:
-		if i == idx:
-			continue
-		var ri := i / n
-		var ci := i % n
-		if ri == r or ci == c or regions[i] == regions[idx] or (absi(ri - r) <= 1 and absi(ci - c) <= 1):
-			out.append(i)
-	return out
-
-
-func _place_singles(cand: Array, groups: Array, placed: Dictionary, regions: Array) -> bool:
-	for g in groups:
-		var live: Array = g.filter(func(i): return cand[i])
-		if live.size() == 1 and not placed.has(live[0]):
-			placed[live[0]] = true
-			for j in _blocked_by(live[0], regions):
-				cand[j] = false
-			return true
-	return false
-
-
-func _pointing(cand: Array, groups: Array, regions: Array) -> bool:
-	var changed := false
-	for g in range(2 * n, 3 * n):   # colour groups
-		var live: Array = groups[g].filter(func(i): return cand[i])
-		if live.is_empty():
-			continue
-		var rows := {}
-		var cols := {}
-		for i in live:
-			rows[i / n] = true
-			cols[i % n] = true
-		if rows.size() == 1:
-			var r: int = rows.keys()[0]
-			for i in range(r * n, r * n + n):
-				if cand[i] and regions[i] != g - 2 * n:
-					cand[i] = false
-					changed = true
-		if cols.size() == 1:
-			var c: int = cols.keys()[0]
-			for i in range(c, n * n, n):
-				if cand[i] and regions[i] != g - 2 * n:
-					cand[i] = false
-					changed = true
-	return changed
-
-
-func _what_if(cand: Array, groups: Array, regions: Array) -> bool:
-	for idx in n * n:
-		if not cand[idx]:
-			continue
-		var blocked := {}
-		for j in _blocked_by(idx, regions):
-			blocked[j] = true
-		for g in groups:
-			if g.has(idx):
-				continue
-			var alive := false
-			for i in g:
-				if cand[i] and not blocked.has(i):
-					alive = true
-					break
-			if not alive:
-				cand[idx] = false
-				return true
-	return false
 
 
 # ---------------------------------------------------------------- solver

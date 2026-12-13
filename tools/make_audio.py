@@ -234,5 +234,119 @@ def music():
     print("wrote music.ogg", f"{length / SR:.1f}s loop")
 
 
-effects()
-music()
+
+# ================================================================ character voices
+
+def voice(dur, f0_curve, formants, breath=0.03, vib=0.0):
+    """Tiny formant synth: harmonics of a gliding pitch, shaped by moving vowel formants.
+    f0_curve(u) -> Hz, formants(u) -> [(centre Hz, bandwidth Hz, gain), ...] for u in 0..1."""
+    n = int(dur * SR)
+    u = np.linspace(0, 1, n)
+    f0 = np.array([f0_curve(x) for x in u]) * (1 + vib * np.sin(2 * np.pi * 6.0 * u * dur))
+    phase = 2 * np.pi * np.cumsum(f0) / SR
+    out = np.zeros(n)
+    F = [formants(x) for x in u[::64]]
+    for k in range(1, 28):
+        amp = np.zeros(len(F))
+        for j, fs in enumerate(F):
+            fk = k * f0[min(j * 64, n - 1)]
+            amp[j] = sum(g * np.exp(-((fk - c) / bw) ** 2) for c, bw, g in fs)
+        amp = np.interp(np.arange(n), np.arange(len(F)) * 64, amp)
+        out += amp * np.sin(k * phase) / k ** 0.3
+    out += rng.standard_normal(n) * breath * np.exp(-u * 6)
+    return out * env(n, 0.02, dur * 0.8, 0.25, dur * 0.35)
+
+
+def voices():
+    # Mochi: a small rising-then-falling "mew" (ee -> oo)
+    mew = voice(0.42, lambda u: 560 + 360 * np.sin(np.pi * min(u * 1.6, 1.0)) * (1 - u * 0.5),
+                lambda u: [(330 + 80 * u, 140, 1.0), (2300 - 1300 * u, 420, 0.7), (3000, 500, 0.25)], vib=0.012)
+    save_wav("voice_mew.wav", reverb(lowpass(mew, 5000), 0.15), 0.7)
+    # giggle: three quick rising "hee" blips
+    parts = []
+    for i, f in enumerate((640, 720, 820)):
+        b = voice(0.12, lambda u, f=f: f * (1 + 0.15 * u), lambda u: [(380, 140, 1.0), (2500, 450, 0.8)])
+        parts.append((i * 0.105, b, 1.0))
+    save_wav("voice_giggle.wav", reverb(mix(parts), 0.15), 0.7)
+    # boop: short rounded "oop"
+    boop = voice(0.18, lambda u: 420 - 120 * u, lambda u: [(360, 120, 1.0), (800, 200, 0.6)])
+    save_wav("voice_boop.wav", reverb(boop, 0.12), 0.7)
+    # yawn: long falling "aaah"
+    yawn = voice(0.9, lambda u: 430 - 200 * u, lambda u: [(700 - 150 * u, 200, 1.0), (1150 - 250 * u, 260, 0.7)],
+                 breath=0.08, vib=0.01)
+    save_wav("voice_yawn.wav", reverb(lowpass(yawn, 4000), 0.2), 0.65)
+
+
+# ================================================================ M2: juice SFX + adaptive drum layer
+
+def juice():
+    x = t(0.07)
+    f = 620 * np.exp(-x * 25) + 380
+    save_wav("pop.wav", np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), 0.001, 0.025, 0, 0.02), 0.45)
+    sh = mix([(i * 0.028, bell(hz(n), 0.45, 0.2), 0.55) for i, n in enumerate(["G6", "C7", "E7", "G7", "C8"])])
+    save_wav("shimmer.wav", trim(reverb(sh, 0.3)), 0.5)
+    xx = t(0.16)
+    thump = np.sin(2 * np.pi * np.cumsum(150 * np.exp(-xx * 14) + 55) / SR) * env(len(xx), 0.001, 0.08, 0, 0.03)
+    save_wav("star_land.wav", trim(reverb(mix([(0, thump, 1.0), (0.01, bell(hz("A6"), 0.9, 0.4), 0.55)]), 0.25)), 0.8)
+    save_wav("coin.wav", trim(mix([(0, bell(hz("B6"), 0.25, 0.12), 0.8), (0.06, bell(hz("E7"), 0.4, 0.2), 0.9)])), 0.6)
+    crack = rng.standard_normal(int(0.05 * SR)) * env(int(0.05 * SR), 0.001, 0.012, 0, 0.01)
+    tink = mix([(0.0, crack, 0.5)] + [(0.02 + i * 0.05, bell(hz(n), 0.35, 0.15), 0.5) for i, n in enumerate(["E6", "C6", "A5"])])
+    save_wav("heart_break.wav", trim(reverb(lowpass(tink, 7000), 0.2)), 0.55)
+
+
+def drums():
+    """Percussion stem, sample-locked to music() (same bpm, bars, length) so it can be
+    faded in under the melody as the player gets close to finishing a level."""
+    bpm = 84
+    beat = 60 / bpm
+    bar = beat * 4
+    bars = 16
+    length = int(bars * bar * SR)
+    parts = []
+    xk = t(0.32)
+    kick = np.sin(2 * np.pi * np.cumsum(110 * np.exp(-xk * 18) + 48) / SR) * env(len(xk), 0.002, 0.16, 0, 0.05)
+    xs = t(0.2)
+    snare_noise = rng.standard_normal(len(xs))
+    snare = (np.diff(snare_noise, prepend=0) * 0.6 + np.sin(2 * np.pi * 190 * xs) * 0.5) * env(len(xs), 0.001, 0.06, 0, 0.04)
+    xh = t(0.05)
+    hat = np.diff(np.diff(rng.standard_normal(len(xh)), prepend=0), prepend=0) * env(len(xh), 0.001, 0.012, 0, 0.01)
+    wood = soft_tri(hz("E5"), 0.12, 0.03)
+    for b in range(bars):
+        t0 = b * bar
+        parts += [(t0, kick, 1.0), (t0 + 2 * beat, kick, 0.85), (t0 + 2.5 * beat, kick, 0.45)]
+        parts += [(t0 + beat, snare, 0.42), (t0 + 3 * beat, snare, 0.42)]
+        for k in range(8):
+            parts.append((t0 + k * beat / 2, hat, 0.18 if k % 2 else 0.1))
+        if b % 2 == 1:
+            parts.append((t0 + 3.5 * beat, wood, 0.18))
+    loop = mix(parts, length + SR)
+    tail = loop[length:]
+    loop = loop[:length].copy()
+    loop[: len(tail)] += tail[: len(loop)]
+    loop = lowpass(loop, 9000)
+    loop = loop / np.max(np.abs(loop)) * 0.7
+    path = os.path.join(OUT, "_drums.wav")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((loop * 32767).astype(np.int16).tobytes())
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "libvorbis", "-q:a", "3",
+                    os.path.join(OUT, "music_layer.ogg")], check=True)
+    os.remove(path)
+    print("wrote music_layer.ogg", f"{length / SR:.1f}s loop")
+
+
+if __name__ == "__main__":
+    import sys
+    if "voices" in sys.argv:
+        voices()
+    elif "juice" in sys.argv:
+        juice()
+        drums()
+    else:
+        effects()
+        voices()
+        juice()
+        music()
+        drums()

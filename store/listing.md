@@ -1,6 +1,6 @@
-# Whisker Grid: Google Play listing
+# Whisker Grid: Google Play listing (version 1.1.0)
 
-Copy each block into Play Console → **Grow users → Store presence → Main store listing**.
+Copy each block into Play Console. The character limits are Google's; every block below fits.
 
 ---
 
@@ -11,98 +11,113 @@ Whisker Grid: Logic Puzzle
 
 ## Short description (max 80 characters)
 ```
-Hide cute friends on colourful grids. 100 cozy logic puzzles + a daily challenge
+Find cute friends hiding on colourful grids. 100 cozy logic puzzles, daily fun!
 ```
 
 ## Full description (max 4000 characters)
 ```
-Find the hidden friends in Whisker Grid, a cozy logic puzzle with adorable 3D animals!
+Find the hidden friends in Whisker Grid, a cozy logic puzzle starring adorable 3D animals!
 
-Every board is split into colourful regions. Your job: place one friend in every row, every column and every colour, and make sure no two friends ever touch, not even diagonally. Simple to learn, deeply satisfying to master.
+Every board is split into colourful areas. Place one friend in every row, every column and every colour, and make sure no two friends touch, not even diagonally. Easy to learn, wonderfully satisfying to master.
 
-🐱 HOW TO PLAY
+🐾 HOW TO PLAY
 • Tap a square to mark it with an X
 • Double-tap to place a friend
-• Drag across squares to mark many at once
-• Use logic, not luck: every puzzle has exactly one solution
+• Drag to mark many squares at once
+• Use logic, not luck: every puzzle has exactly one solution, and you never need to guess
 
 ✨ WHY YOU'LL LOVE IT
-• 100 hand-picked levels that grow from gentle 4×4 boards to brain-bending 10×10 grids
-• A new Daily Challenge every day
-• Earn up to 3 stars on every level: no mistakes and no hints for a perfect score
-• Unlock cute 3D friends: Mochi the cat, Biscuit the dog, Clover the bunny and Pip the mouse
-• Your friends dance, hop and cheer when you solve a puzzle
-• Four beautiful themes, including a calm night mode
-• Relaxing music and gentle sound effects (switch them off any time)
-• Helpful hints when you're stuck, plus Undo and quick Clear
-• No timers to beat and no pressure. Play at your own pace
+• 100 levels across 5 worlds, from gentle 4×4 boards to brain-bending 10×10 grids
+• A smooth difficulty curve: a tricky level, then two easier ones to catch your breath
+• Hints that teach: your friend points to the next spot and explains the trick behind it
+• A friendly tutorial that teaches you by playing
+• A new daily puzzle every day, with a streak calendar and a treasure chest every 7 days
+• Collect cute 3D friends: Mochi the cat, Biscuit the dog, Clover the bunny and Pip the mouse, each with their own personality
+• Earn up to 3 stars per level: no mistakes, no hints and under the relaxed par time
+• Big celebrations with happy dances, stars, confetti and coins
+• Four cozy themes, including a calm Starry Night mode
+• Relaxing music and gentle sounds, with separate volume controls
+• Undo, redo and optional auto-mark to keep your board tidy
+• Comfort options: colour-blind patterns, reduced motion, larger text and a battery saver
+• No countdown timers. Play at your own pace
 • Works offline
 
 🧠 GOOD FOR YOUR BRAIN
 Whisker Grid trains focus, pattern spotting and deduction. It's perfect for a coffee break, the commute, or winding down before bed.
 
-If you enjoy sudoku, nonograms, star battle or queens-style puzzles, you'll feel right at home.
+Love sudoku, nonograms, star battle or queens-style puzzles? You'll feel right at home.
 
 Download Whisker Grid and start finding friends today! 🐾
 ```
 
-## What's new (release notes, max 500 characters)
+## Release notes for version 1.1.0 (max 500 characters)
 ```
 Welcome to Whisker Grid! 🐾
-• 100 logic puzzles from 4×4 to 10×10
-• Daily Challenge
-• 4 cute 3D friends to unlock
-• 4 themes, music and sound effects
+• 100 logic puzzles in 5 worlds, from 4×4 to 10×10
+• Hints that explain the trick, plus a playful tutorial
+• A daily puzzle with streaks and a treasure chest
+• 4 cute 3D friends to collect
+• 4 cozy themes, music, and comfort settings
 ```
 
 ---
 
-## Graphics (in this `store` folder)
-| Asset | File | Play requirement |
+## Graphics (`store/` folder, also copied to `PlayStore_Upload/2_Graphics/`)
+| Asset | File | Google's requirement |
 |---|---|---|
-| App icon | `icon_512.png` | 512×512 PNG, max 1 MB ✅ |
-| Feature graphic | `feature_graphic_1024x500.png` | 1024×500 PNG/JPG ✅ |
-| Phone screenshots | `screenshots/1_board.png` … `6_home.png` | 2–8 images, 9:16, 1080×1920 ✅ |
+| App icon | `icon_512.png` | 512×512 PNG (32-bit), max 1 MB |
+| Feature graphic | `feature_graphic_1024x500.png` | 1024×500 PNG or JPG, no transparency |
+| Phone screenshots | `screenshots/1_board.png` … `7_night.png` | 2–8 images, 9:16, at least 1080 px wide |
 
-## Store settings
+Upload the screenshots in number order: the first three are what most people see.
+
+## Store settings (Grow users → Store presence → Store settings)
 - **App or game:** Game
 - **Category:** Puzzle
-- **Tags:** Logic, Brain games, Puzzle, Casual, Relaxing
+- **Tags:** pick up to 5 from Google's list, closest to: Logic, Brain games, Puzzle, Casual, Relaxing
 - **Contact email:** rahulverma281202@gmail.com
-- **Website:** `https://rahul-verma28.github.io/whisker-grid/` (see `docs/README.md` for app-ads.txt)
-- **Privacy policy URL:** `https://rahul-verma28.github.io/whisker-grid/privacy.html` (see `docs/README.md`)
+- **Website:** `https://rahul-verma28.github.io/whisker-grid/`
+- **Privacy policy:** `https://rahul-verma28.github.io/whisker-grid/privacy.html`
 
 ---
 
-## App content answers (Play Console → Policy → App content)
+## App content answers (Policy → App content)
 
 **Privacy policy:** `https://rahul-verma28.github.io/whisker-grid/privacy.html`
 
+**App access:** All functionality is available without special access (no login).
+
 **Ads:** Yes, my app contains ads.
 
-**App access:** All functionality is available without special access.
+**Advertising ID:** Yes, the app uses the advertising ID (it comes with Google AdMob).
+Purposes: *Advertising or marketing*, *Analytics*, *Fraud prevention, security and compliance*.
 
 **Content rating questionnaire (IARC):**
-- Category: *Game*
-- Violence, blood, sexual content, profanity, drugs, alcohol, gambling: **No** to all
-- Does the app let users interact or exchange content? **No**
-- Does the app share the user's location with other users? **No**
-- Does the app allow purchases of digital goods? **No** (coins are earned in-game only)
-- Expected result: **Everyone / PEGI 3**
+- Category: *Game* (puzzle)
+- Violence, fear, sexual content, crude humour, profanity, drugs, alcohol, tobacco: **No** to all
+- Gambling or simulated gambling: **No**
+- Users can interact or exchange content with each other: **No**
+- Shares the user's location with other users: **No**
+- Purchases of digital goods: **No** (coins are earned in the game only; there is no shop for real money)
+- Expected result: **Everyone / PEGI 3 / IARC 3+**
 
 **Target audience and content:**
-- Target age groups: **13–15, 16–17, 18+**. Do **not** select under 13. Choosing under 13 puts the app under the Families policy, which requires child-safe ad settings and certified ad networks.
-- "Could your store listing unintentionally appeal to children?" Answer honestly. If asked, explain that the game is a logic puzzle aimed at teens and adults.
+- Target age groups: **13–15, 16–17, 18+**. Do **not** select any age under 13. That would put the app under Google's Families policy, which needs child-safe ad settings and certified ad networks.
+- "Could your store listing unintentionally appeal to children?" Answer honestly. If asked, explain that it's a logic puzzle game for teens and adults.
 
-**Data safety:** this is the data the Google Mobile Ads SDK collects.
-| Data type | Collected | Shared | Purpose | Optional? |
+**Data safety:** all of this comes from the Google Mobile Ads SDK. The game itself sends nothing; progress is stored only on the phone.
+
+| Data type | Collected | Shared | Purposes | Required? |
 |---|---|---|---|---|
-| Device or other IDs (advertising ID) | Yes | Yes (with Google) | Advertising, Analytics, Fraud prevention | No |
-| Approximate location (from IP) | Yes | Yes | Advertising, Analytics, Fraud prevention | No |
-| App interactions | Yes | Yes | Advertising, Analytics | No |
-| Crash logs and diagnostics | Yes | Yes | Analytics, Fraud prevention | No |
-- Is all collected data encrypted in transit? **Yes**
-- Can users request that data is deleted? **No.** The game has no accounts, and progress is stored only on the device.
-- Personal info (name, email, contacts), photos, files, health, financial data: **Not collected**
+| Device or other IDs (advertising ID) | Yes | Yes (with Google) | Advertising or marketing, Analytics, Fraud prevention | Yes |
+| Approximate location (from IP address) | Yes | Yes | Advertising or marketing, Analytics, Fraud prevention | Yes |
+| App interactions | Yes | Yes | Advertising or marketing, Analytics | Yes |
+| Crash logs and diagnostics | Yes | Yes | Analytics, Fraud prevention | Yes |
 
-**News app / COVID / Government / Financial features / Health:** No to all.
+- Is all user data encrypted in transit? **Yes**
+- Can users ask for their data to be deleted? **No.** There are no accounts; uninstalling the game removes everything stored on the phone.
+- Personal info (name, email, contacts), photos, files, messages, health, financial info: **Not collected**
+
+**Government app / Financial features / Health / News / COVID-19:** No / "My app doesn't provide any financial features" / No / No / No.
+
+**Pricing:** Free. **In-app purchases:** None. **Countries:** all available countries.

@@ -21,11 +21,13 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="Whisker Grid"
 config/description="Find the hidden friends: one per row, column and colour, never touching."
-config/version="1.0.0"
+config/version="1.1.0"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://assets/characters/cat_icon.png"
+boot_splash/bg_color=Color(0.984, 0.945, 0.894, 1)
+boot_splash/show_image=false
+config/icon="res://assets/android/icon_192.png"
 
 [autoload]
 

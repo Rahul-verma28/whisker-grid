@@ -154,6 +154,18 @@ func _on_consent_updated() -> void:
 		_init_sdk()
 
 
+## True where the user must be able to change their ad consent later (EU/UK, as Google decides).
+func privacy_options_required() -> bool:
+	return _admob and UserMessagingPlatform.consent_information.get_privacy_options_requirement_status() \
+		== ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+
+
+## Reopens Google's consent form so the user can change their choice.
+func show_privacy_options() -> void:
+	if _admob:
+		UserMessagingPlatform.show_privacy_options_form(func(_e: FormError) -> void: pass)
+
+
 func _on_consent_form_loaded(form: ConsentForm) -> void:
 	form.show(_on_consent_error)
 
